@@ -4,6 +4,8 @@ import java.util.Calendar
 
 interface Clock {
     fun now(): TimeNow
+
+    fun nowMillis(): Long
 }
 
 data class TimeNow(
@@ -19,6 +21,10 @@ class SystemClock : Clock {
             day = calendar.toBlockDayOfWeek(),
             time = calendar.toBlockTime()
         )
+    }
+
+    override fun nowMillis(): Long {
+        return System.currentTimeMillis()
     }
 }
 
@@ -42,3 +48,6 @@ private fun Calendar.toBlockDayOfWeek(): BlockDayOfWeek {
         else -> error("Unsupported day of week.")
     }
 }
+
+const val SECONDS_PER_MINUTE = 60
+const val SECONDS_PER_HOUR = 60 * SECONDS_PER_MINUTE

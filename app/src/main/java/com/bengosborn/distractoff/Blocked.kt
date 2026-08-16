@@ -6,7 +6,7 @@ object Blocked {
     fun isBlocked(
         packageName: PackageName,
         rules: List<BlockRule>,
-        clock: Clock = SystemClock()
+        clock: Clock
     ): Boolean {
         val now = clock.now()
 
@@ -21,7 +21,7 @@ object Blocked {
     suspend fun isPackageBlocked(
         packageName: PackageName,
         blockGroupsStore: BlockGroupsStore,
-        clock: Clock = SystemClock()
+        clock: Clock
     ): Boolean {
         val blockGroups = blockGroupsStore.getBlockGroupsForPackageName(packageName)
         val rules = mergeRules(blockGroups)
@@ -36,5 +36,4 @@ object Blocked {
     private fun mergeRules(blockGroups: List<BlockGroup>): List<BlockRule> {
         return blockGroups.flatMap { blockGroup -> blockGroup.rules }
     }
-
 }

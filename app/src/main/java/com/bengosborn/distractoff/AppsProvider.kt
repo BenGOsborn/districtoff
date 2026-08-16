@@ -1,5 +1,7 @@
 package com.bengosborn.distractoff
 
+import android.app.usage.UsageEvents
+import android.app.usage.UsageStatsManager
 import android.content.Context
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -22,10 +24,13 @@ interface AppsProvider {
     fun getAppFromPackageName(packageName: PackageName): App?
 
     fun getCurrentApp(): App
+
+    fun getForegroundPackageName(): PackageName?
 }
 
-class InstalledAppsProvider(
-    private val context: Context
+class AndroidAppsProvider(
+    private val context: Context,
+    private val clock: Clock
 ) : AppsProvider {
     private val packageManager = context.packageManager
 
@@ -61,6 +66,26 @@ class InstalledAppsProvider(
         )
     }
 
+    override fun getForegroundPackageName(): PackageName? {
+        val usageStatsManager =
+            context.getSystemService(Context.USAGE_STATS_SERVICE) as UsageStatsManager
+        val endTime = clock.nowMillis()
+        val startTime = endTime - FOREGROUND_LOOKBACK_MILLISECONDS
+        val events = usageStatsManager.queryEvents(startTime, endTime)
+        val event = UsageEvents.Event()
+        var foregroundPackageName: PackageName? = null
+
+        while (events.hasNextEvent()) {
+            events.getNextEvent(event)
+
+            if (event.isForegroundEvent()) {
+                foregroundPackageName = PackageName(event.packageName)
+            }
+        }
+
+        return foregroundPackageName
+    }
+
     private fun queryLauncherActivities(intent: Intent): List<ResolveInfo> {
         return if (Build.VERSION.SDK_INT >= Build.VERSION_CODES.TIRAMISU) {
             packageManager.queryIntentActivities(
@@ -71,5 +96,16 @@ class InstalledAppsProvider(
             @Suppress("DEPRECATION")
             packageManager.queryIntentActivities(intent, 0)
         }
+    }
+
+    @Suppress("DEPRECATION")
+    private fun UsageEvents.Event.isForegroundEvent(): Boolean {
+        return eventType == UsageEvents.Event.MOVE_TO_FOREGROUND ||
+            Build.VERSION.SDK_INT >= Build.VERSION_CODES.Q &&
+            eventType == UsageEvents.Event.ACTIVITY_RESUMED
+    }
+
+    private companion object {
+        const val FOREGROUND_LOOKBACK_MILLISECONDS = 10_000L
     }
 }
