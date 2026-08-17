@@ -109,7 +109,10 @@ interface BlockGroupsRoomDAO {
         """
         SELECT blockGroupID
         FROM block_group_apps
+        INNER JOIN block_groups
+            ON block_group_apps.blockGroupID = block_groups.id
         WHERE packageName = :packageName
+            AND disabled = 0
         """
     )
     suspend fun getBlockGroupIDsForPackageName(packageName: String): List<String>
@@ -145,7 +148,8 @@ interface BlockGroupsRoomDAO {
 private fun BlockGroup.toEntity(): BlockGroupEntity {
     return BlockGroupEntity(
         id = id.value.toString(),
-        name = name
+        name = name,
+        disabled = disabled
     )
 }
 
@@ -191,6 +195,7 @@ private fun BlockGroupEntity.toBlockGroup(
     return BlockGroup(
         id = BlockGroupID(UUID.fromString(id)),
         name = name,
+        disabled = disabled,
         apps = apps,
         rules = rules
     )

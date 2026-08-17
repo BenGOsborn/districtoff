@@ -11,6 +11,7 @@ value class BlockRuleID(val value: UUID)
 data class BlockGroup(
     val id: BlockGroupID,
     val name: String,
+    val disabled: Boolean,
     val apps: List<PackageName>,
     val rules: List<BlockRule>
 )

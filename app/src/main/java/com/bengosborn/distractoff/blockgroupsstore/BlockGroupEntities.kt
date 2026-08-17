@@ -8,7 +8,8 @@ import androidx.room.PrimaryKey
 @Entity(tableName = "block_groups")
 data class BlockGroupEntity(
     @PrimaryKey val id: String,
-    val name: String
+    val name: String,
+    val disabled: Boolean
 )
 
 @Entity(
