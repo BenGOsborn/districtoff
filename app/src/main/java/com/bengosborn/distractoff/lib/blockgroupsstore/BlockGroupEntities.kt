@@ -1,4 +1,4 @@
-package com.bengosborn.distractoff.blockgroupsstore
+package com.bengosborn.distractoff.lib.blockgroupsstore
 
 import androidx.room.Entity
 import androidx.room.ForeignKey

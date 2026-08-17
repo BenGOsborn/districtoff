@@ -1,6 +1,6 @@
-package com.bengosborn.distractoff
+package com.bengosborn.distractoff.lib
 
-import com.bengosborn.distractoff.blockgroupsstore.BlockGroupsStore
+import com.bengosborn.distractoff.lib.blockgroupsstore.BlockGroupsStore
 
 object Blocked {
     fun isBlocked(

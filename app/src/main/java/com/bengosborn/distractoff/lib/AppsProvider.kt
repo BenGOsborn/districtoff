@@ -1,4 +1,4 @@
-package com.bengosborn.distractoff
+package com.bengosborn.distractoff.lib
 
 import android.app.usage.UsageEvents
 import android.app.usage.UsageStatsManager

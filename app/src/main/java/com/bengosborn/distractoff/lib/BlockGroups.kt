@@ -1,4 +1,4 @@
-package com.bengosborn.distractoff
+package com.bengosborn.distractoff.lib
 
 import java.util.UUID
 

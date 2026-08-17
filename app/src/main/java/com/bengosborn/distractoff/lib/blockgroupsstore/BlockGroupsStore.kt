@@ -1,17 +1,17 @@
-package com.bengosborn.distractoff.blockgroupsstore
+package com.bengosborn.distractoff.lib.blockgroupsstore
 
 import androidx.room.Dao
 import androidx.room.Insert
 import androidx.room.OnConflictStrategy
 import androidx.room.Query
 import androidx.room.withTransaction
-import com.bengosborn.distractoff.BlockDayOfWeek
-import com.bengosborn.distractoff.BlockGroup
-import com.bengosborn.distractoff.BlockGroupID
-import com.bengosborn.distractoff.BlockRule
-import com.bengosborn.distractoff.BlockRuleID
-import com.bengosborn.distractoff.BlockTime
-import com.bengosborn.distractoff.PackageName
+import com.bengosborn.distractoff.lib.BlockDayOfWeek
+import com.bengosborn.distractoff.lib.BlockGroup
+import com.bengosborn.distractoff.lib.BlockGroupID
+import com.bengosborn.distractoff.lib.BlockRule
+import com.bengosborn.distractoff.lib.BlockRuleID
+import com.bengosborn.distractoff.lib.BlockTime
+import com.bengosborn.distractoff.lib.PackageName
 import java.util.UUID
 
 interface BlockGroupsStore {
