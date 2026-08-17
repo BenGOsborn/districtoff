@@ -66,7 +66,10 @@ fun BlockGroupForm(
 
     LaunchedEffect(appsProvider) {
         apps = withContext(Dispatchers.IO) {
+            val currentApp = appsProvider.getCurrentApp()
+
             appsProvider.getLaunchableApps()
+                .filterNot { app -> app.packageName == currentApp.packageName }
         }
     }
 
