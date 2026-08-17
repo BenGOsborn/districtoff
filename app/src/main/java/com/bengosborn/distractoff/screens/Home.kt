@@ -10,6 +10,7 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.FloatingActionButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Scaffold
 import androidx.compose.material3.Text
@@ -18,15 +19,19 @@ import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
+import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import com.bengosborn.distractoff.components.BlockGroupCard
 import com.bengosborn.distractoff.components.BlockGroupCardState
+import com.bengosborn.distractoff.components.BlockGroupForm
 import com.bengosborn.distractoff.lib.AppsProvider
+import com.bengosborn.distractoff.lib.BlockGroup
 import com.bengosborn.distractoff.lib.blockgroupsstore.BlockGroupsStore
 import kotlinx.coroutines.Dispatchers
+import kotlinx.coroutines.launch
 import kotlinx.coroutines.withContext
 
 @Composable
@@ -35,9 +40,12 @@ fun HomeScreen(
     blockGroupsStore: BlockGroupsStore
 ) {
     var blockGroups by remember { mutableStateOf<List<BlockGroupCardState>>(emptyList()) }
+    var editingBlockGroup by remember { mutableStateOf<BlockGroup?>(null) }
+    var showCreateDialog by remember { mutableStateOf(false) }
+    val coroutineScope = rememberCoroutineScope()
 
-    LaunchedEffect(appsProvider, blockGroupsStore) {
-        blockGroups = withContext(Dispatchers.IO) {
+    suspend fun loadBlockGroups(): List<BlockGroupCardState> {
+        return withContext(Dispatchers.IO) {
             blockGroupsStore.getBlockGroups().map { blockGroup ->
                 BlockGroupCardState(
                     blockGroup = blockGroup,
@@ -47,9 +55,29 @@ fun HomeScreen(
         }
     }
 
+    fun refreshBlockGroups() {
+        coroutineScope.launch {
+            blockGroups = loadBlockGroups()
+        }
+    }
+
+    LaunchedEffect(appsProvider, blockGroupsStore) {
+        blockGroups = loadBlockGroups()
+    }
+
     Scaffold(
         modifier = Modifier.fillMaxSize(),
-        containerColor = MaterialTheme.colorScheme.background
+        containerColor = MaterialTheme.colorScheme.background,
+        floatingActionButton = {
+            FloatingActionButton(
+                onClick = { showCreateDialog = true }
+            ) {
+                Text(
+                    text = "+",
+                    style = MaterialTheme.typography.headlineSmall
+                )
+            }
+        }
     ) { innerPadding ->
         LazyColumn(
             modifier = Modifier
@@ -84,10 +112,55 @@ fun HomeScreen(
                     items = blockGroups,
                     key = { it.blockGroup.id.value.toString() }
                 ) { blockGroup ->
-                    BlockGroupCard(blockGroup)
+                    BlockGroupCard(
+                        blockGroup = blockGroup,
+                        onEdit = { editingBlockGroup = blockGroup.blockGroup },
+                        onDelete = {
+                            coroutineScope.launch {
+                                withContext(Dispatchers.IO) {
+                                    blockGroupsStore.deleteBlockGroup(blockGroup.blockGroup.id)
+                                }
+                                refreshBlockGroups()
+                            }
+                        }
+                    )
                 }
             }
         }
+    }
+
+    if (showCreateDialog) {
+        BlockGroupForm(
+            appsProvider = appsProvider,
+            blockGroup = null,
+            onDismiss = { showCreateDialog = false },
+            onSubmit = { blockGroup ->
+                coroutineScope.launch {
+                    withContext(Dispatchers.IO) {
+                        blockGroupsStore.saveBlockGroup(blockGroup)
+                    }
+                    showCreateDialog = false
+                    refreshBlockGroups()
+                }
+            }
+        )
+    }
+
+    editingBlockGroup?.let { blockGroup ->
+        BlockGroupForm(
+            appsProvider = appsProvider,
+            blockGroup = blockGroup,
+            onDismiss = { editingBlockGroup = null },
+            onSubmit = { updatedBlockGroup ->
+                coroutineScope.launch {
+                    withContext(Dispatchers.IO) {
+                        blockGroupsStore.saveBlockGroup(updatedBlockGroup)
+                    }
+                    editingBlockGroup = null
+                    refreshBlockGroups()
+                }
+            }
+        )
     }
 }
 

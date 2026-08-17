@@ -1,7 +1,5 @@
 package com.bengosborn.distractoff.components
 
-import android.graphics.drawable.Drawable
-import androidx.compose.foundation.Image
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
@@ -15,22 +13,23 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
-import androidx.compose.material3.Surface
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
-import androidx.compose.runtime.remember
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
-import androidx.compose.ui.graphics.asImageBitmap
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
-import androidx.core.graphics.drawable.toBitmap
 import com.bengosborn.distractoff.lib.App
 import com.bengosborn.distractoff.lib.BlockGroup
 
@@ -40,7 +39,11 @@ data class BlockGroupCardState(
 )
 
 @Composable
-fun BlockGroupCard(blockGroup: BlockGroupCardState) {
+fun BlockGroupCard(
+    blockGroup: BlockGroupCardState,
+    onEdit: () -> Unit,
+    onDelete: () -> Unit
+) {
     Card(
         modifier = Modifier.fillMaxWidth(),
         shape = RoundedCornerShape(8.dp),
@@ -74,6 +77,27 @@ fun BlockGroupCard(blockGroup: BlockGroupCardState) {
                 }
 
                 EnabledStatus(disabled = blockGroup.blockGroup.disabled)
+            }
+
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.End,
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                IconButton(onClick = onEdit) {
+                    Icon(
+                        imageVector = Icons.Default.Edit,
+                        contentDescription = "Edit block group",
+                        tint = MaterialTheme.colorScheme.outline
+                    )
+                }
+                IconButton(onClick = onDelete) {
+                    Icon(
+                        imageVector = Icons.Default.Delete,
+                        contentDescription = "Delete block group",
+                        tint = Color(0xFFB3261E)
+                    )
+                }
             }
 
             Spacer(modifier = Modifier.height(14.dp))
@@ -121,25 +145,6 @@ private fun EnabledStatus(disabled: Boolean) {
             text = label,
             style = MaterialTheme.typography.labelLarge,
             color = color
-        )
-    }
-}
-
-@Composable
-private fun AppIcon(icon: Drawable) {
-    val bitmap = remember(icon) {
-        icon.toBitmap(width = 96, height = 96).asImageBitmap()
-    }
-
-    Surface(
-        modifier = Modifier.size(40.dp),
-        shape = RoundedCornerShape(8.dp),
-        color = MaterialTheme.colorScheme.surfaceVariant
-    ) {
-        Image(
-            bitmap = bitmap,
-            contentDescription = null,
-            modifier = Modifier.padding(6.dp)
         )
     }
 }
