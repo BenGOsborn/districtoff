@@ -9,6 +9,7 @@ import com.bengosborn.distractoff.lib.AndroidAppsProvider
 import com.bengosborn.distractoff.lib.SystemClock
 import com.bengosborn.distractoff.lib.blockgroupsstore.DistractOffDatabase
 import com.bengosborn.distractoff.lib.blockgroupsstore.RoomBlockGroupsStore
+import com.bengosborn.distractoff.lib.blocking.BlockingForegroundService
 import com.bengosborn.distractoff.screens.HomeScreen
 import com.bengosborn.distractoff.ui.theme.DistractOffTheme
 
@@ -24,6 +25,8 @@ class MainActivity : ComponentActivity() {
             "distractoff.db"
         ).build()
         val blockGroupsStore = RoomBlockGroupsStore(database)
+
+        BlockingForegroundService.start(applicationContext)
 
         enableEdgeToEdge()
         setContent {
